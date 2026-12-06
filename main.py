@@ -81,6 +81,7 @@ def run_pipeline(
     delay: float = DEFAULT_DELAY,
     timeout: float = DEFAULT_TIMEOUT,
     enable_translation: bool = True,
+    show_progress: bool = True,
 ) -> list[dict[str, str]]:
     """Execute the end-to-end vocabulary extraction, enrichment, and export pipeline."""
     effective_timeout = min(max(timeout, 0.1), DEFAULT_TIMEOUT)
@@ -105,6 +106,7 @@ def run_pipeline(
         delay=delay,
         timeout=effective_timeout,
         enable_translation=enable_translation,
+        show_progress=show_progress,
     )
     export_to_tsv(cards, output_path)
     append_learned_words(cards, learned_path)

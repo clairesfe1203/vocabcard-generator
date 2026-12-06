@@ -1,3 +1,4 @@
 nltk>=3.8.1
 requests>=2.31.0
 deep-translator>=1.11.4
+tqdm>=4.66.0

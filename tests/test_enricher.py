@@ -121,3 +121,36 @@ def test_enrich_candidates_applies_rate_limit_and_schema() -> None:
         "zh_definition": "擠壓",
         "example": "Avoid squeezing tasks.",
     }
+
+
+def test_enrich_candidates_progress_bar_can_be_toggled(capsys) -> None:
+    mock_session = MagicMock()
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = [
+        {"phonetic": "/skwiːz/", "meanings": [{"partOfSpeech": "verb", "definitions": [{"definition": "Press."}]}]}
+    ]
+    mock_session.get.return_value = mock_response
+    translator = MagicMock()
+    translator.translate.return_value = "擠壓"
+    candidates = [
+        {"lemma": "squeeze", "original_word": "squeezing", "example": "Avoid squeezing tasks."}
+    ]
+
+    enrich_candidates(
+        candidates,
+        delay=0.0,
+        session=mock_session,
+        translator=translator,
+        show_progress=False,
+    )
+    assert capsys.readouterr().err == ""
+
+    enrich_candidates(
+        candidates,
+        delay=0.0,
+        session=mock_session,
+        translator=translator,
+        show_progress=True,
+    )
+    assert "查詢單字釋義" in capsys.readouterr().err

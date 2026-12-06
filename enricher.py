@@ -8,6 +8,7 @@ from typing import Any, Callable
 
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 import requests
+from tqdm import tqdm
 
 FREE_DICT_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/{word}"
 DEFAULT_TIMEOUT = 5.0
@@ -142,6 +143,7 @@ def enrich_candidates(
     session: requests.Session | None = None,
     translator: Any = None,
     sleep_fn: Callable[[float], None] = time.sleep,
+    show_progress: bool = True,
 ) -> list[dict[str, str]]:
     """Enrich cleaned vocabulary candidates with dictionary data and zh-TW meanings."""
     if not candidates:
@@ -157,13 +159,22 @@ def enrich_candidates(
     )
 
     enriched_cards: list[dict[str, str]] = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with (
+        ThreadPoolExecutor(max_workers=2) as pool,
+        tqdm(
+            candidates,
+            desc="查詢單字釋義",
+            unit="詞",
+            disable=not show_progress,
+        ) as progress,
+    ):
         try:
-            for index, candidate in enumerate(candidates):
+            for index, candidate in enumerate(progress):
                 if index > 0 and delay > 0:
                     sleep_fn(delay)
 
                 lemma = candidate["lemma"]
+                progress.set_postfix_str(lemma)
                 dict_future = pool.submit(
                     fetch_dictionary_entry,
                     lemma,
