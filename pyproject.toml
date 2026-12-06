@@ -1,0 +1,15 @@
+[project]
+name = "vocabcard-generator"
+version = "1.0.0"
+description = "Personalized Vocabulary & Corpus Flashcard Generator (VocabCard Generator)"
+requires-python = ">=3.9"
+dependencies = [
+    "nltk>=3.8.1",
+    "requests>=2.31.0",
+    "deep-translator>=1.11.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
