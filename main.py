@@ -68,6 +68,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="停用繁體中文翻譯，僅補齊英文字典釋義",
     )
+    parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="啟動 Tkinter 圖形使用者介面",
+    )
     return parser
 
 
@@ -116,6 +121,11 @@ def run_pipeline(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.gui:
+        from gui import launch_gui
+
+        return launch_gui()
 
     try:
         cards = run_pipeline(

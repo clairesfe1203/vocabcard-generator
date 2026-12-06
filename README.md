@@ -7,6 +7,7 @@
 ```text
 vocabcard-generator/
 ├── main.py                  # CLI 入口與主處理管線
+├── gui.py                   # Tkinter 圖形使用者介面
 ├── cleaner.py               # 斷詞清洗、POS 詞形還原與多層級過濾
 ├── enricher.py              # Free Dictionary API 與 deep-translator 補齊
 ├── exporter.py              # TSV 匯出與 learned_words.txt 持久化
@@ -28,6 +29,16 @@ pip install -r requirements.txt
 ```
 
 ## 使用方式
+
+### 圖形介面（Tkinter UI）
+
+```bash
+python gui.py
+# 或
+python main.py --gui
+```
+
+### 命令列介面（CLI）
 
 ```bash
 python main.py

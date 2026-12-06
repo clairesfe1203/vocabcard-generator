@@ -144,6 +144,8 @@ def enrich_candidates(
     translator: Any = None,
     sleep_fn: Callable[[float], None] = time.sleep,
     show_progress: bool = True,
+    on_progress: Callable[[int, int, str], None] | None = None,
+    should_cancel: Callable[[], bool] | None = None,
 ) -> list[dict[str, str]]:
     """Enrich cleaned vocabulary candidates with dictionary data and zh-TW meanings."""
     if not candidates:
@@ -158,6 +160,7 @@ def enrich_candidates(
         else (_build_default_translators() if enable_translation else [])
     )
 
+    total = len(candidates)
     enriched_cards: list[dict[str, str]] = []
     with (
         ThreadPoolExecutor(max_workers=2) as pool,
@@ -170,8 +173,13 @@ def enrich_candidates(
     ):
         try:
             for index, candidate in enumerate(progress):
+                if should_cancel is not None and should_cancel():
+                    break
+
                 if index > 0 and delay > 0:
                     sleep_fn(delay)
+                    if should_cancel is not None and should_cancel():
+                        break
 
                 lemma = candidate["lemma"]
                 progress.set_postfix_str(lemma)
@@ -206,6 +214,8 @@ def enrich_candidates(
                         "example": candidate["example"],
                     }
                 )
+                if on_progress is not None:
+                    on_progress(len(enriched_cards), total, lemma)
         finally:
             if own_session:
                 active_session.close()

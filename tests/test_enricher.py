@@ -154,3 +154,35 @@ def test_enrich_candidates_progress_bar_can_be_toggled(capsys) -> None:
         show_progress=True,
     )
     assert "查詢單字釋義" in capsys.readouterr().err
+
+
+def test_enrich_candidates_reports_progress_and_respects_cancel() -> None:
+    mock_session = MagicMock()
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = [
+        {"phonetic": "/test/", "meanings": [{"partOfSpeech": "noun", "definitions": [{"definition": "Def."}]}]}
+    ]
+    mock_session.get.return_value = mock_response
+    translator = MagicMock()
+    translator.translate.return_value = "釋義"
+
+    candidates = [
+        {"lemma": "alpha", "original_word": "alpha", "example": "Alpha example."},
+        {"lemma": "bravo", "original_word": "bravo", "example": "Bravo example."},
+    ]
+    progress_events: list[tuple[int, int, str]] = []
+
+    cards = enrich_candidates(
+        candidates,
+        delay=0.0,
+        session=mock_session,
+        translator=translator,
+        show_progress=False,
+        on_progress=lambda done, total, lemma: progress_events.append((done, total, lemma)),
+        should_cancel=lambda: len(progress_events) >= 1,
+    )
+
+    assert len(cards) == 1
+    assert cards[0]["lemma"] == "alpha"
+    assert progress_events == [(1, 2, "alpha")]
